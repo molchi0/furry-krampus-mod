@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "furry_krampus",
+  "version": "${version}",
+  "name": "Furry Krampus",
+  "description": "Мохнатый крампус: большой (около 2x2 блока), мохнатый, с дурной улыбкой, красными глазами, рожками и ушками, на коротких ножках. Медленный, бьёт как разоритель и замораживает. Может возить на себе эльфов из мода Sinister Elf. Сам не появляется: только по команде или из яйца призыва.",
+  "authors": [
+    "Артём"
+  ],
+  "license": "MIT",
+  "icon": "assets/furry_krampus/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "net.furrykrampus.FurryKrampusMod"
+    ],
+    "client": [
+      "net.furrykrampus.client.FurryKrampusClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.1",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "sinister_elf": "*"
+  }
+}
