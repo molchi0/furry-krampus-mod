@@ -39,7 +39,7 @@ jobs:
           echo "=== candidate jars"
           echo "$JARS"
           for j in $JARS; do
-            if unzip -l "$j" 2>/dev/null | grep -q 'net/minecraft/world/entity/monster/Monster'; then
+            if unzip -l "$j" 2>/dev/null | grep -q 'net/minecraft/client/renderer/entity/MobRenderer'; then
               echo
               echo "################ MINECRAFT JAR: $j"
               for c in net.minecraft.world.entity.ai.goal.MeleeAttackGoal net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal; do
