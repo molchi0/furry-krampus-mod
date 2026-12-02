@@ -35,6 +35,8 @@ public class FurryKrampus extends Monster {
     public static final double ATTACK_DAMAGE = 12.0D;
     /** Здоровье: как у разорителя. */
     public static final double MAX_HEALTH = 100.0D;
+    /** Высота, на которую крампус шагает без прыжка (обычный моб 0.6, лошадь 1.0). */
+    public static final double STEP_HEIGHT = 1.0D;
     /** Скорость ходьбы: медленная (зомби 0.23, разоритель 0.3). */
     public static final double MOVEMENT_SPEED = 0.20D;
 
@@ -63,6 +65,8 @@ public class FurryKrampus extends Monster {
                 .add(Attributes.MAX_HEALTH, MAX_HEALTH)
                 .add(Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.75D)
+                // Высокий шаг: слои снега (до 0.875) и полублоки проходит без прыжков и застреваний.
+                .add(Attributes.STEP_HEIGHT, STEP_HEIGHT)
                 .add(Attributes.FOLLOW_RANGE, 32.0D)
                 .add(Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE);
     }
@@ -70,7 +74,7 @@ public class FurryKrampus extends Monster {
     @Override
     protected void registerGoals() {
         // Ближний бой: медленно идёт к цели и бьёт лапой.
-        this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0D, true));
+        this.goalSelector.addGoal(1, new ChargeAttackGoal(this, 1.0D));
         this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 0.4D));
         this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
@@ -119,6 +123,25 @@ public class FurryKrampus extends Monster {
         return hit;
     }
 
+    /**
+     * Эльфы на спине не рулят крампусом: у моба-пассажира по умолчанию навигацией и движением
+     * управляет он, и крампус перенимал повадки эльфа (пятился от игрока). Рулит всегда сам крампус.
+     */
+    @Override
+    public LivingEntity getControllingPassenger() {
+        return null;
+    }
+
+    /** Свои не ранят своих: стрелы эльфов не наносят крампусу урона, не поджигают и не злят его. */
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (isElf(source.getEntity())) {
+            this.setRemainingFireTicks(0);
+            return false;
+        }
+        return super.hurtServer(level, source, amount);
+    }
+
     /** Возить можно только эльфов, и не больше {@link #MAX_ELVES}. */
     @Override
     protected boolean canAddPassenger(Entity passenger) {
@@ -159,5 +182,31 @@ public class FurryKrampus extends Monster {
     @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.RAVAGER_DEATH;
+    }
+
+    /**
+     * Обычная ближняя атака, но если путь к цели не строится (например, глубокие слои снега, которые
+     * поиск пути считает стеной), крампус просто идёт по прямой: высокий шаг переберётся через снег.
+     */
+    static class ChargeAttackGoal extends MeleeAttackGoal {
+        private final FurryKrampus krampus;
+        private final double speed;
+
+        ChargeAttackGoal(FurryKrampus krampus, double speed) {
+            super(krampus, speed, true);
+            this.krampus = krampus;
+            this.speed = speed;
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            LivingEntity target = this.krampus.getTarget();
+            if (target != null && this.krampus.getNavigation().isDone()
+                    && this.krampus.distanceToSqr(target) > 4.0D) {
+                this.krampus.getMoveControl().setWantedPosition(
+                        target.getX(), target.getY(), target.getZ(), this.speed);
+            }
+        }
     }
 }

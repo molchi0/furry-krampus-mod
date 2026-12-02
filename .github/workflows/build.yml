@@ -50,7 +50,7 @@ jobs:
               for c in net.minecraft.server.level.ServerLevel net.minecraft.world.level.Level net.minecraft.world.entity.Entity net.minecraft.world.entity.monster.Monster net.minecraft.world.entity.Mob net.minecraft.world.entity.LivingEntity; do
                 echo
                 echo "=== javap $c (methods used by the mod)"
-                javap -cp "$j" -p "$c" | grep -E 'doHurtTarget|canAddPassenger|startRiding|getEntities\(|getPassengers|hurtServer|createMonsterAttributes|setTicksFrozen|canFreeze|addEffect|sendParticles'
+                javap -cp "$j" -p "$c" | grep -E 'doHurtTarget|getControllingPassenger|canAddPassenger|startRiding|getEntities\(|getPassengers|hurtServer|createMonsterAttributes|setTicksFrozen|canFreeze|addEffect|sendParticles'
               done
               echo
               echo "=== EntityType.Builder / spawnEgg / Item.Properties"
